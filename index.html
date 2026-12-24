@@ -574,8 +574,13 @@ function getAgentStyle(agentName) {
   return ['pill-blue', '🤖 Agent0 · Router'];
 }
 
+// Everything typed by a person or written by the model is turned into plain text before it reaches the page.
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function renderMarkdown(text) {
-  return text
+  return escapeHtml(text)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code>$1</code>')
@@ -600,7 +605,7 @@ function addMessage(role, content, agentInfo) {
     msg.innerHTML = `
       <div class="avatar user">U</div>
       <div class="bubble-wrap">
-        <div class="bubble user">${content.replace(/\n/g,'<br>')}</div>
+        <div class="bubble user">${escapeHtml(content).replace(/\n/g,'<br>')}</div>
       </div>`;
   } else {
     const [pillClass, label] = agentInfo ? getAgentStyle(agentInfo.agent) : ['pill-blue','🤖'];
@@ -610,7 +615,7 @@ function addMessage(role, content, agentInfo) {
         <div class="bubble bot">${renderMarkdown(content)}</div>
         ${agentInfo ? `<div class="agent-tag">
           <span class="tag-pill ${pillClass}">${label}</span>
-          <span>route: ${agentInfo.route}</span>
+          <span>route: ${escapeHtml(agentInfo.route)}</span>
         </div>` : ''}
       </div>`;
   }
@@ -633,7 +638,7 @@ function showTyping(routeLabel) {
         <div class="routing-indicator">
           <span>Agent0 routing</span>
           <span class="routing-arrow">→</span>
-          <span>${routeLabel}</span>
+          <span>${escapeHtml(routeLabel)}</span>
         </div>
         <div class="typing-dots">
           <div class="dot"></div><div class="dot"></div><div class="dot"></div>
@@ -667,7 +672,7 @@ function renderMemory() {
   if (memories.length === 0) {
     panel.innerHTML = '<div class="memory-empty">No facts saved yet.</div>';
   } else {
-    panel.innerHTML = memories.map(m => `<div class="memory-item">• ${m}</div>`).join('');
+    panel.innerHTML = memories.map(m => `<div class="memory-item">• ${escapeHtml(m)}</div>`).join('');
   }
 }
 
