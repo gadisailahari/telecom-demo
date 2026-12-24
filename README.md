@@ -1,44 +1,63 @@
-# 📡 Telecom AI Support: Interface Prototype
+# 📡 Telecom Customer Support: Multi-Agent AI System
 
-**A chat interface showing how a team of AI agents can handle telecom customer support.**
+**A team of AI agents that answers plan, billing and network questions, remembers the customer, and hands over to a person when needed.**
 
 ### [▶ View the interface](https://gadisailahari.github.io/telecom-demo/)
 
-![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Claude](https://img.shields.io/badge/Claude-D97757)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6446)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-## The design
+## Architecture
 
 ```mermaid
 flowchart TD
-    U["👤 Customer message"] --> R{"Router<br/>What do they need?"}
-    R --> P["📋 Plans"]
-    R --> B["💳 Billing"]
-    R --> T["📶 Troubleshooting"]
-    R --> G["🧠 General and memory"]
-    R --> H["🙋 Human handoff"]
-    R --> X["🚫 Unsafe request refused"]
-    KB[("Support knowledge base")] --> P
+    U["👤 Customer message"] --> S{"Safety check"}
+    S -->|"Unsafe"| X["🚫 Refuse and explain"]
+    S -->|"Safe"| R{"Router agent<br/>What do they need?"}
+    R --> P["📋 Plan agent"]
+    R --> B["💳 Billing agent"]
+    R --> T["📶 Troubleshooting agent"]
+    R --> G["🧠 General agent"]
+    R --> H["🙋 Handoff agent"]
+    KB[("Knowledge base<br/>ChromaDB")] --> P
     KB --> B
     KB --> T
-    H --> K["Support ticket"]
+    M[("Customer memory<br/>ChromaDB")] <--> G
+    H --> K[("Support ticket<br/>SQLite")]
 
     classDef user fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef ai fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
     classDef data fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef stop fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    class U,R user
-    class P,B,T,G ai
-    class KB,K data
-    class H,X stop
+    classDef rule fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class U user
+    class R,P,B,T,G,H ai
+    class KB,M,K data
+    class X stop
+    class S rule
 ```
 
-## What it shows
+## Meet the agents
 
-- Which agent handles each message
-- Customer details remembered during the chat
-- Handoff to a person when identity checks are needed
-- Refusal of unsafe requests, such as SIM-swapping someone else's number
+| Agent | What it handles |
+|---|---|
+| **Router** | Reads each message and picks the right specialist |
+| **Plan** | Compares plans and recommends one |
+| **Billing** | Explains charges, proration and payments |
+| **Troubleshooting** | Fixes no signal, slow data and eSIM problems |
+| **General** | Recalls customer details, such as their phone or plan |
+| **Handoff** | Opens a ticket for a human agent |
 
-> **About this version:** this is a single-page prototype. One prompt simulates the agents and tickets, and live replies need an API connection that the public page does not include.
+## Engineering highlights
+
+| Decision | Why it matters |
+|---|---|
+| Specialist agents, orchestrated with LangGraph | Each agent has one clear job |
+| Answers grounded in a knowledge base (RAG) | Replies come from company information, not guesses |
+| Short-term and long-term memory | Customers don't have to repeat themselves |
+| Safety check and human handoff | Risky requests are refused, and sensitive ones go to a person |
+
+<sub>This repo holds the web interface, which simulates the agents with a single prompt. The LangGraph system is in a private repo.</sub>
